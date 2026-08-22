@@ -190,17 +190,12 @@ class objectMan: #레이어가 됨
         def nextrect(self):
             return pygame.Rect(round(self.px + self.dx), round(self.py + self.dy), self.myrect.width, self.myrect.height)
         def renderfont(self, x, y, text, color, size, transp, isbold):
-            # 💡 [최적화] 글자 내용이 바뀔 때만 딱 한 번 uiMan 폰트를 가져와 연산합니다.
             if self.last_text != text:
                 self.last_text = text
-                # 말씀하신 대로 uiMan의 폰트셋을 빌려 씁니다.
                 font = uiMan.fonts[int(isbold)]
                 font_surf = font.render(text, False, color)
                 font_surf.set_alpha(transp)
-                # 500pt짜리 거대 이미지를 미리 원하는 크기로 줄여서 저장해둡니다.
                 self.cached_text_surf = pygame.transform.scale_by(font_surf, size * 0.002)
-
-            # 매 프레임은 이미 만들어진 이미지를 화면에 띄우기만 하므로 렉이 전혀 없습니다.
             if self.cached_text_surf:
                 screen.blit(self.cached_text_surf, (x, y))
         #def renderfont(self, x, y, text, color, size, transp, isbold): #재탕하기
@@ -447,6 +442,8 @@ class externalThings:
         dx = (full_dx / distance) * power
         dy = (full_dy / distance) * power
         return dx, dy
+    def acolb(self, name1, name2, objmz):
+        return objmz[name1].myrect.colliderect(objmz[name2].myrect)
 
 # DEBUG
 #maplayers = []
@@ -457,7 +454,7 @@ class externalThings:
 #maplayers[0].objects[0].dx = 10
 #maplayers[0].objects[0].dy = 10
 #maplayers[0].objects[0].designhelp = (255,0,0)
-# 이스터 에그 : 만약 이걸 읽는다면, 축하! 이스터에그를 찾았다! 좋은 하루 :)
+# 이스터 에그 : 동해물과 백두산이 마르고 닳음
 #maplayers[0].objects[1] = objectMan.box(0,100,50, hasCollision=True)
 #keypoolz.keybind[pygame.K_SPACE] = False
 
