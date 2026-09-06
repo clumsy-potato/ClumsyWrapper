@@ -169,6 +169,10 @@ class uiMan:
                 frame = pygame.transform.scale_by(frame, self.size)
                 frame.set_alpha(self.designhelp.get('transp', 255))
                 screen.blit(frame, (self.x, self.y))
+            elif self.design == "color":
+                _owo = pygame.Surface((self.designhelp["w"], self.designhelp["h"]), pygame.SRCALPHA)
+                _owo.fill(self.designhelp["color"]+(self.designhelp.get("transp", 0),))
+                screen.blit(_owo, (self.x, self.y))
     def nextdraw(self):
         for a in self.objects.values():
             a.draw()
@@ -230,7 +234,7 @@ class objectMan: #레이어가 됨
         def draw(self):
             whatishoulddo = moveit(zoomit(self.myrect),mx=-camera[0]+WIDTH//2, my=-camera[1]+HEIGHT//2)
             if self.hboxdesign == 'notexture':
-                pygame.draw.rect(screen, self.designhelp["color"], whatishoulddo, 0)
+                pygame.draw.rect(screen, self.designhelp["color"], whatishoulddo, self.designhelp.get("alpha",0)) #알파없으면0. 이전코드호환성용
             elif self.hboxdesign == 'texture':
                 texture = textures[self.designhelp["texture_name"]]
                 texture = pygame.transform.scale(texture[self.curframe%len(texture)], self.size)
@@ -444,6 +448,9 @@ class externalThings:
         return dx, dy
     def acolb(self, name1, name2, objmz):
         return objmz[name1].myrect.colliderect(objmz[name2].myrect)
+    def crazycam(self, crazy=1):
+        camera[0] += random.randint(-crazy, crazy)
+        camera[1] += random.randint(-crazy, crazy)
 
 # DEBUG
 #maplayers = []
