@@ -8,3 +8,9 @@ nodummy/
 
 #cache
 __pycache__/
+
+#another
+runit.sh
+Manifest.toml
+Project.toml
+runit.sh

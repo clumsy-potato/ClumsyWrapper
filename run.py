@@ -6,6 +6,10 @@ import os
 import math
 from PIL import Image
 
+from spark.manager import JuliaManager #챗지피티의 극 정수
+julia = JuliaManager()
+julia.initialize()
+
 def anim_to_surface_list(path): #챗지피티 ㄳ
     """
     GIF/APNG/일반 PNG를 읽어서 Surface 리스트 반환
@@ -348,7 +352,8 @@ class objectMan: #레이어가 됨
     def is_hover(self, name):
         obj = self.objects[name]
         return obj.myrect.collidepoint(pygame.mouse.get_pos())
-class effectMan:
+
+class effectMan: # 너는 더이상 안쓰일거라.
     def __init__(self):
         self.effects = [] #effectID, effect
         self.layer = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
@@ -493,7 +498,12 @@ class engine:
         #    layer.render()
         objectmanz.render()
         globals()['uiz'].nextdraw()
-        globals()['effectz'].update(); screen.blit(globals()['effectz'].layer, (0, 0)) #아냐 아냐 난 몰라 그냥 냅둬 좀
+        # globals()['effectz'].update(); screen.blit(globals()['effectz'].layer, (0, 0)) #아냐 아냐 난 몰라 그냥 냅둬 좀
+        dt = clock.get_time() / 1000
+        if dt <= 0:
+            dt = 1 / 60
+        julia.nextdraw(screen, dt)
+
         pygame.display.flip()
     def engine_endupdate(self):
         clock.tick(60)
@@ -524,7 +534,7 @@ class candleMan:
 cman = candleMan()
 enginez = engine()
 keypoolz = keypool()
-effectz = effectMan()
+#effectz = effectMan() # Deprecatdd
 objectmanz = objectMan()
 externalz = externalThings()
 uiz = uiMan()
@@ -532,7 +542,7 @@ import importlib
 import importlib.util
 games = {}
 for i, a in enumerate(os.listdir(os.path.join(GAME_PATH))):
-    if os.path.isfile(os.path.join(GAME_PATH,a)):
+    if os.path.isfile(os.path.join(GAME_PATH,a)) and a.endswith(".py"):
         spec = importlib.util.spec_from_file_location(os.path.splitext(a)[0], os.path.join(GAME_PATH,a))
         games[os.path.splitext(a)[0]] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(games[os.path.splitext(a)[0]])
